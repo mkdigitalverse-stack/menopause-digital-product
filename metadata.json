@@ -1,0 +1,8 @@
+{
+  "name": "Menopause Decoded",
+  "description": "High-converting digital product sales landing page for 'Menopause Decoded' by Digital World (32-page complete edition, ₹299).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
