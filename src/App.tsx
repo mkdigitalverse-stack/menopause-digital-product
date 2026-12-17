@@ -56,7 +56,7 @@ export default function App() {
   }, []);
 
   const handleCheckout = () => {
-    setIsCheckoutOpen(true);
+    window.location.href = 'https://superprofile.bio/vp/menopause';
   };
 
   return (
