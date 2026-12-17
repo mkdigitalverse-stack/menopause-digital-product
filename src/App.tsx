@@ -12,9 +12,16 @@ import OfferBox from './components/OfferBox';
 import FaqAccordion from './components/FaqAccordion';
 import Footer from './components/Footer';
 import MobileStickyBar from './components/MobileStickyBar';
-import CheckoutModal from './components/CheckoutModal';
 import SocialProofToast from './components/SocialProofToast';
 import LegalModal, { LegalTab } from './components/LegalModal';
+
+declare global {
+  interface Window {
+    fbq?: (...args: unknown[]) => void;
+  }
+}
+
+export const CHECKOUT_URL = 'https://superprofile.bio/vp/menopause';
 
 function getLegalTabFromHash(hash: string): LegalTab | null {
   const normalized = hash.replace('#', '').toLowerCase();
@@ -25,7 +32,6 @@ function getLegalTabFromHash(hash: string): LegalTab | null {
 }
 
 export default function App() {
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalTab | null>(() => {
     if (typeof window === 'undefined') return null;
     return getLegalTabFromHash(window.location.hash);
@@ -56,7 +62,17 @@ export default function App() {
   }, []);
 
   const handleCheckout = () => {
-    window.location.href = 'https://superprofile.bio/vp/menopause';
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', 'InitiateCheckout', {
+        content_name: 'Menopause Decoded — Complete Indian Edition',
+        content_type: 'product',
+        value: 299,
+        currency: 'INR',
+      });
+    }
+    setTimeout(() => {
+      window.location.href = CHECKOUT_URL;
+    }, 150);
   };
 
   return (
@@ -105,9 +121,6 @@ export default function App() {
 
       {/* Floating Social Proof Toast Widget */}
       <SocialProofToast />
-
-      {/* Checkout Modal Preview */}
-      <CheckoutModal isOpen={isCheckoutOpen} onClose={() => setIsCheckoutOpen(false)} />
 
       {/* Legal Policy Modal (Terms, Privacy, Refund) */}
       <LegalModal

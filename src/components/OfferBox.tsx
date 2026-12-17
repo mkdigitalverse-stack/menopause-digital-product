@@ -1,7 +1,32 @@
-import React from 'react';
-import { Download, ShieldCheck, Sparkles, CheckCircle2, Lock } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Download, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
+
+const COPIES_STORAGE_KEY = 'md_copies_left';
+const DEFAULT_COPIES = 37;
+const MIN_COPIES = 19;
 
 export default function OfferBox({ onCheckoutClick }: { onCheckoutClick: () => void }) {
+  const [copiesLeft, setCopiesLeft] = useState<number>(() => {
+    if (typeof window === 'undefined') return DEFAULT_COPIES;
+    const saved = window.localStorage.getItem(COPIES_STORAGE_KEY);
+    const parsed = saved ? Number.parseInt(saved, 10) : NaN;
+    if (!Number.isFinite(parsed) || parsed < MIN_COPIES || parsed > DEFAULT_COPIES) {
+      return DEFAULT_COPIES;
+    }
+    return parsed;
+  });
+
+  useEffect(() => {
+    window.localStorage.setItem(COPIES_STORAGE_KEY, String(copiesLeft));
+  }, [copiesLeft]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCopiesLeft((prev) => (prev > MIN_COPIES ? prev - 1 : prev));
+    }, 40000);
+    return () => clearInterval(timer);
+  }, []);
+
   const valueItems = [
     { name: "Menopause Decoded — Complete 32-Page Digital Edition (PDF)", value: "₹499" },
     { name: "North & South Indian Menopause Thali & Weekly Yoga Schedule", value: "₹199" },
@@ -16,9 +41,9 @@ export default function OfferBox({ onCheckoutClick }: { onCheckoutClick: () => v
         {/* Highlighted Border Card */}
         <div className="bg-gradient-to-b from-[#FAF7F2] to-[#f3ede1] rounded-3xl p-8 sm:p-12 border-2 border-[#C85A32] shadow-2xl relative overflow-hidden">
           
-          <div className="absolute top-0 right-0 bg-[#C85A32] text-white px-6 py-2 rounded-bl-2xl text-xs font-bold tracking-wider uppercase flex items-center gap-1.5 shadow-sm">
-            <Sparkles className="w-4 h-4" />
-            <span>Launch Offer Alert: First 500 Buyers Only</span>
+          <div className="absolute top-0 right-0 bg-[#C85A32] text-white px-6 py-2 rounded-bl-2xl text-xs font-bold tracking-wider uppercase flex items-center gap-1.5 shadow-sm tabular-nums">
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>Launch Offer Alert: Only {copiesLeft} Copies Left at ₹299</span>
           </div>
 
           <div className="text-center max-w-2xl mx-auto mb-10">

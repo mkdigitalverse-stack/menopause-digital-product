@@ -3,7 +3,7 @@ import { BookOpen, ShieldCheck } from 'lucide-react';
 
 export default function Header({ onCheckoutClick }: { onCheckoutClick: () => void }) {
   return (
-    <header className="bg-[#FAF7F2]/90 backdrop-blur-md border-b border-stone-200 sticky top-[37px] sm:top-[41px] z-40 transition-all">
+    <header className="bg-[#FAF7F2]/90 backdrop-blur-md border-b border-stone-200 relative z-40 transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single text element wordmark */}
         <a href="#" className="flex items-center gap-2.5 text-stone-900 group">
