@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Download, Sparkles, CheckCircle2, Zap, Smartphone, Lock, HelpCircle, Star } from 'lucide-react';
 
 const COPIES_STORAGE_KEY = 'md_copies_left';
 const DEFAULT_COPIES = 37;
@@ -16,22 +16,54 @@ export default function OfferBox({ onCheckoutClick }: { onCheckoutClick: () => v
     return parsed;
   });
 
+  const [timeLeft, setTimeLeft] = useState<number>(600); // 10 minutes countdown
+
   useEffect(() => {
     window.localStorage.setItem(COPIES_STORAGE_KEY, String(copiesLeft));
   }, [copiesLeft]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    const copyTimer = setInterval(() => {
       setCopiesLeft((prev) => (prev > MIN_COPIES ? prev - 1 : prev));
     }, 40000);
-    return () => clearInterval(timer);
+    return () => clearInterval(copyTimer);
   }, []);
+
+  useEffect(() => {
+    const countdownTimer = setInterval(() => {
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(countdownTimer);
+  }, []);
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
 
   const valueItems = [
     { name: "Menopause Decoded — Complete 32-Page Digital Edition (PDF)", value: "₹499" },
     { name: "North & South Indian Menopause Thali & Weekly Yoga Schedule", value: "₹199" },
     { name: "Printable Doctor Visit Sheet, 8-Test Checklist & Symptom Tracker", value: "₹199" },
     { name: "Bonus Chapter 20: Special Guide for Husbands & Family", value: "₹99" }
+  ];
+
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  const faqs = [
+    {
+      q: "How will I receive the eBook after payment?",
+      a: "Immediately after your UPI/card payment is completed, you'll see a direct Download PDF button on screen, and a copy of the link + invoice is sent to your email right away."
+    },
+    {
+      q: "Can I read it on my phone or print it?",
+      a: "Yes. The PDF is formatted cleanly for comfortable reading on mobile phones, tablets, and laptops, and the trackers/checklists are printable on standard A4 paper."
+    },
+    {
+      q: "What if my UPI payment fails or I don't receive the email?",
+      a: "Check your Spam/Promotions folder first. If you still don't see it or were charged twice, simply reply to your confirmation email with your transaction ID and Team Digital World will send your copy manually within 24–48 hours."
+    }
   ];
 
   return (
@@ -56,6 +88,12 @@ export default function OfferBox({ onCheckoutClick }: { onCheckoutClick: () => v
             <p className="mt-3 text-stone-600 text-base sm:text-lg leading-relaxed">
               Sochiye: Single specialist consultation ₹800–₹1500, random supplements ₹2000+/month. Aaj aapko mil raha hai sab kuch sirf ek choti si launch price par!
             </p>
+          </div>
+
+          {/* 10-Minute Checkout Reservation Timer (Top of Checkout Card) */}
+          <div className="bg-[#FAF7F2] border border-[#C85A32]/30 rounded-xl p-3.5 mb-6 flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-[#1F2933]">
+            <span className="text-lg">⏳</span>
+            <span>Your ₹299 Launch Offer copy is reserved for <span className="text-[#C85A32] font-mono font-bold">{formatTime(timeLeft)}</span> minutes.</span>
           </div>
 
           {/* Value Breakdown List */}
@@ -94,7 +132,7 @@ export default function OfferBox({ onCheckoutClick }: { onCheckoutClick: () => v
           </div>
 
           {/* Primary CTA Button */}
-          <div className="space-y-4 text-center">
+          <div className="space-y-6 text-center">
             <button
               onClick={onCheckoutClick}
               className="w-full bg-[#C85A32] hover:bg-[#b04d2a] text-white py-4 sm:py-5 px-8 rounded-2xl font-bold text-lg sm:text-xl shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-3 cursor-pointer active:scale-95 group"
@@ -103,13 +141,80 @@ export default function OfferBox({ onCheckoutClick }: { onCheckoutClick: () => v
               <span>🚀 Haan! Mujhe Menopause Decoded Chahiye — ₹299</span>
             </button>
 
-            {/* Payment Trust & Icons */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-stone-600 pt-2">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>Instant Download via UPI / GPay / PhonePe / Card</span>
+            {/* Trust Badges + Testimonials + Checkout FAQ (Below Pay Button) */}
+            <div className="space-y-6 pt-2">
+              
+              {/* Trust Strip (3 compact icon badges in a single responsive row) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/80 p-4 rounded-xl border border-stone-200 text-xs text-stone-700 font-medium">
+                <div className="flex items-center justify-center gap-2 text-center">
+                  <Lock className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                  <span>Secure UPI, Card & NetBanking via Razorpay</span>
+                </div>
+                <div className="flex items-center justify-center gap-2 text-center">
+                  <Zap className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                  <span>Instant PDF Download on Screen + Email</span>
+                </div>
+                <div className="flex items-center justify-center gap-2 text-center">
+                  <Smartphone className="w-4 h-4 text-[#0F4C5C] shrink-0" />
+                  <span>Mobile, Tablet & Printable A4 Ready</span>
+                </div>
               </div>
+
+              {/* 2 Short Indian Buyer Testimonials */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-sm relative">
+                  <div className="flex items-center gap-1 text-amber-500 mb-1.5">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-700 italic mb-2">
+                    "Subah uthkar ghutno ki stiffness aur raat ki neend ke liye jo Indian kitchen swaps diye hain, unse 2 hafton mein farak feel hua. Worth much more than ₹299!"
+                  </p>
+                  <span className="text-xs font-bold text-[#0F4C5C]">— Sunita Sharma, 48, Jaipur</span>
+                </div>
+
+                <div className="bg-white p-4 rounded-xl border border-stone-200 shadow-sm relative">
+                  <div className="flex items-center gap-1 text-amber-500 mb-1.5">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                    ))}
+                  </div>
+                  <p className="text-xs sm:text-sm text-stone-700 italic mb-2">
+                    "Bought it for my mother and printed the 8-test blood decoder before her gynaecologist visit. Finally she felt heard and understood."
+                  </p>
+                  <span className="text-xs font-bold text-[#0F4C5C]">— Ananya Iyer, 31, Bengaluru</span>
+                </div>
+              </div>
+
+              {/* Compact 3-Question Checkout FAQ */}
+              <div className="bg-white rounded-xl border border-stone-200 p-5 text-left shadow-sm">
+                <h4 className="font-serif font-bold text-sm text-[#0F4C5C] mb-3 flex items-center gap-2">
+                  <HelpCircle className="w-4 h-4 text-[#C85A32]" />
+                  <span>Frequently Asked Questions Before Checkout</span>
+                </h4>
+                <div className="space-y-3">
+                  {faqs.map((faq, idx) => (
+                    <div key={idx} className="border-b border-stone-100 pb-2.5 last:border-0 last:pb-0">
+                      <button
+                        onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                        className="w-full text-left font-semibold text-xs sm:text-sm text-[#1F2933] flex items-center justify-between gap-2 cursor-pointer hover:text-[#C85A32] transition-colors"
+                      >
+                        <span>{faq.q}</span>
+                        <span className="text-stone-400 font-mono text-base">{openFaq === idx ? '−' : '+'}</span>
+                      </button>
+                      {openFaq === idx && (
+                        <p className="mt-2 text-xs text-stone-600 leading-relaxed pl-1">
+                          {faq.a}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
             </div>
+
           </div>
 
         </div>

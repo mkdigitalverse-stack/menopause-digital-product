@@ -196,7 +196,7 @@ function TermsContent() {
           <strong>₹299</strong> (regular price <strong>₹799</strong>), inclusive of digital access to the 32-page
           edition and included bonus trackers. <strong>Digital World</strong> reserves the right to revise promotional
           pricing or launch offers at any time prior to order confirmation. All payments are processed securely via{' '}
-          <strong>SuperProfile (powered by Razorpay)</strong> supporting UPI, debit/credit cards, and net banking.
+          <strong>Razorpay</strong> supporting UPI, debit/credit cards, and net banking.
         </p>
       </section>
 
@@ -258,7 +258,7 @@ function PrivacyContent() {
           <span>
             <strong>Payment Security Note:</strong> Your credit/debit card numbers, CVV, UPI PINs, and net-banking
             credentials are processed directly by PCI-DSS compliant payment gateway{' '}
-            <strong>SuperProfile (powered by Razorpay)</strong> over encrypted connections and are <strong>never</strong>{' '}
+            <strong>Razorpay</strong> over encrypted connections and are <strong>never</strong>{' '}
             stored on <strong>Digital World</strong> servers.
           </span>
         </p>
@@ -299,7 +299,7 @@ function PrivacyContent() {
           <strong>Digital World</strong> <strong>does not sell, rent, or trade</strong> your personal information to
           third-party marketers or data brokers. Your data is shared strictly on a need-to-know basis with trusted
           infrastructure providers required to operate your purchase—specifically authorized payment processor{' '}
-          <strong>SuperProfile (powered by Razorpay)</strong> and transactional email/WhatsApp delivery services, or when
+          <strong>Razorpay</strong> and transactional email/WhatsApp delivery services, or when
           legally required by Indian regulatory authorities.
         </p>
       </section>
@@ -364,7 +364,7 @@ function RefundContent() {
             due to a payment gateway or network error, the extra amount will be refunded in full.
           </li>
           <li>
-            <strong>Verified Technical Delivery Failure:</strong> If you were charged successfully via SuperProfile
+            <strong>Verified Technical Delivery Failure:</strong> If you were charged successfully via Razorpay
             (powered by Razorpay), did not receive your PDF download access, and the <strong>Digital World</strong>{' '}
             support team is unable to manually deliver the bundle to your email or WhatsApp within{' '}
             <strong>48 hours</strong> of your ticket, you will receive a 100% refund.
@@ -372,7 +372,7 @@ function RefundContent() {
         </ul>
         <p className="text-stone-800 text-xs sm:text-sm pt-1">
           <strong>Processing Timeline:</strong> Approved refunds are initiated back to your original UPI, card, or bank
-          account via SuperProfile (powered by Razorpay) within <strong>5–7 business days</strong>.
+          account via Razorpay within <strong>5–7 business days</strong>.
         </p>
       </section>
 
@@ -389,11 +389,11 @@ function RefundContent() {
             checkout ready.
           </li>
           <li>
-            Locate your <strong>SuperProfile / Razorpay Transaction ID / Payment ID</strong> (e.g., <code>pay_...</code>)
+            Locate your <strong>Razorpay / Razorpay Transaction ID / Payment ID</strong> (e.g., <code>pay_...</code>)
             or UPI reference screenshot from your confirmation SMS/app.
           </li>
           <li>
-            Contact the <strong>Digital World Support Team</strong> via your SuperProfile (powered by Razorpay) payment
+            Contact the <strong>Digital World Support Team</strong> via your Razorpay payment
             receipt / order confirmation channel with those three details so our team can verify the gateway log and
             either re-deliver your PDF immediately or process your eligible refund within 5–7 business days.
           </li>

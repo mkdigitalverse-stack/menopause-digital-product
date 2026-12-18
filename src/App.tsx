@@ -14,6 +14,8 @@ import Footer from './components/Footer';
 import MobileStickyBar from './components/MobileStickyBar';
 import SocialProofToast from './components/SocialProofToast';
 import LegalModal, { LegalTab } from './components/LegalModal';
+import CheckoutPage from './components/CheckoutPage';
+import ThankYouPage from './components/ThankYouPage';
 
 declare global {
   interface Window {
@@ -21,7 +23,17 @@ declare global {
   }
 }
 
-export const CHECKOUT_URL = 'https://superprofile.bio/vp/menopause';
+export const RAZORPAY_PAYMENT_URL = 'YOUR_RAZORPAY_PAYMENT_PAGE_URL';
+export const EBOOK_DOWNLOAD_URL = 'https://drive.google.com/file/d/1vwXZWBxFk58bPVSU_En1ySdkiQHuYS_m/view?usp=sharing';
+
+type ViewMode = 'landing' | 'checkout' | 'thank-you';
+
+function getViewModeFromHash(hash: string): ViewMode {
+  const normalized = hash.replace('#', '').toLowerCase();
+  if (normalized === 'checkout') return 'checkout';
+  if (normalized === 'thank-you') return 'thank-you';
+  return 'landing';
+}
 
 function getLegalTabFromHash(hash: string): LegalTab | null {
   const normalized = hash.replace('#', '').toLowerCase();
@@ -32,6 +44,11 @@ function getLegalTabFromHash(hash: string): LegalTab | null {
 }
 
 export default function App() {
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    if (typeof window === 'undefined') return 'landing';
+    return getViewModeFromHash(window.location.hash);
+  });
+
   const [legalTab, setLegalTab] = useState<LegalTab | null>(() => {
     if (typeof window === 'undefined') return null;
     return getLegalTabFromHash(window.location.hash);
@@ -39,8 +56,9 @@ export default function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
-      const tabFromHash = getLegalTabFromHash(window.location.hash);
-      setLegalTab(tabFromHash);
+      const hash = window.location.hash;
+      setViewMode(getViewModeFromHash(hash));
+      setLegalTab(getLegalTabFromHash(hash));
     };
 
     window.addEventListener('hashchange', handleHashChange);
@@ -61,7 +79,7 @@ export default function App() {
     }
   }, []);
 
-  const handleCheckout = () => {
+  const handleOpenCheckout = () => {
     if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
       window.fbq('track', 'InitiateCheckout', {
         content_name: 'Menopause Decoded — Complete Indian Edition',
@@ -70,23 +88,48 @@ export default function App() {
         currency: 'INR',
       });
     }
-    setTimeout(() => {
-      window.location.href = CHECKOUT_URL;
-    }, 150);
+    window.location.hash = '#checkout';
+    window.scrollTo(0, 0);
   };
+
+  if (viewMode === 'checkout') {
+    return (
+      <>
+        <CheckoutPage />
+        <LegalModal
+          activeTab={legalTab}
+          onSelectTab={handleOpenLegal}
+          onClose={handleCloseLegal}
+        />
+      </>
+    );
+  }
+
+  if (viewMode === 'thank-you') {
+    return (
+      <>
+        <ThankYouPage />
+        <LegalModal
+          activeTab={legalTab}
+          onSelectTab={handleOpenLegal}
+          onClose={handleCloseLegal}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#1F2933] font-sans antialiased selection:bg-[#C85A32] selection:text-white">
       {/* Top Announcement / Ethical FOMO Bar */}
-      <AnnouncementBar onCheckoutClick={handleCheckout} />
+      <AnnouncementBar onCheckoutClick={handleOpenCheckout} />
 
       {/* Header */}
-      <Header onCheckoutClick={handleCheckout} />
+      <Header onCheckoutClick={handleOpenCheckout} />
 
       {/* Main Funnel Sections in Exact Order */}
       <main>
         {/* Section 1: Above-the-Fold Hero */}
-        <Hero onCheckoutClick={handleCheckout} />
+        <Hero onCheckoutClick={handleOpenCheckout} />
 
         {/* Section 2: Empathy & Pain-Point Agitation Grid */}
         <PainPoints />
@@ -107,17 +150,17 @@ export default function App() {
         <QualificationSection />
 
         {/* Section 8: High-Converting Value Stack & Offer Box */}
-        <OfferBox onCheckoutClick={handleCheckout} />
+        <OfferBox onCheckoutClick={handleOpenCheckout} />
 
         {/* Section 9: Interactive FAQ Accordion */}
         <FaqAccordion />
       </main>
 
       {/* Section 10: Final Closing CTA & Medical Disclaimer Footer */}
-      <Footer onCheckoutClick={handleCheckout} onOpenLegal={handleOpenLegal} />
+      <Footer onCheckoutClick={handleOpenCheckout} onOpenLegal={handleOpenLegal} />
 
       {/* Mobile Sticky Bottom CTA Bar */}
-      <MobileStickyBar onCheckoutClick={handleCheckout} />
+      <MobileStickyBar onCheckoutClick={handleOpenCheckout} />
 
       {/* Floating Social Proof Toast Widget */}
       <SocialProofToast />
