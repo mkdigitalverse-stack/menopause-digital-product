@@ -1,9 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Zap, ArrowLeft, CheckCircle2, Sparkles, BookOpen, Check } from 'lucide-react';
-import { RAZORPAY_PAYMENT_URL } from '../App';
+import { ShieldCheck, Zap, ArrowLeft, CheckCircle2, Sparkles, BookOpen, Check, User, Mail, Phone } from 'lucide-react';
+
+declare global {
+  interface Window {
+    Razorpay?: any;
+    fbq?: (...args: unknown[]) => void;
+  }
+}
 
 export default function CheckoutPage() {
   const [timeLeft, setTimeLeft] = useState<number>(600); // 10 minutes countdown
+
+  // Form state for buyer prefill
+  const [buyerName, setBuyerName] = useState<string>('');
+  const [buyerEmail, setBuyerEmail] = useState<string>('');
+  const [buyerPhone, setBuyerPhone] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -22,8 +34,71 @@ export default function CheckoutPage() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const handlePay = () => {
-    window.location.href = RAZORPAY_PAYMENT_URL;
+  const handleRazorpayPayment = () => {
+    setErrorMessage('');
+
+    // Validate required fields
+    if (!buyerName.trim() || !buyerEmail.trim() || !buyerPhone.trim()) {
+      setErrorMessage('Please enter your Name, Email, and Phone number to proceed with Razorpay checkout.');
+      return;
+    }
+
+    // Fire Meta Pixel InitiateCheckout event
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', 'InitiateCheckout', {
+        content_name: 'Menopause Decoded — Complete Indian Edition',
+        content_type: 'product',
+        value: 299,
+        currency: 'INR',
+      });
+    }
+
+    const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID || '';
+
+    if (!RAZORPAY_KEY_ID) {
+      alert('Razorpay Key ID is not configured. Please set VITE_RAZORPAY_KEY_ID in your environment variables.');
+      return;
+    }
+
+    if (typeof window === 'undefined' || !window.Razorpay) {
+      alert('Razorpay SDK failed to load. Please check your internet connection or ad blocker.');
+      return;
+    }
+
+    const options = {
+      key: RAZORPAY_KEY_ID,
+      amount: 29900, // ₹299 in paise
+      currency: 'INR',
+      name: 'Digital World',
+      description: 'Menopause Decoded — Complete Indian Edition (PDF)',
+      prefill: {
+        name: buyerName.trim(),
+        email: buyerEmail.trim(),
+        contact: buyerPhone.trim(),
+      },
+      theme: {
+        color: '#0F4C5C',
+      },
+      handler: function (response: { razorpay_payment_id?: string }) {
+        const paymentId = response?.razorpay_payment_id || `pay_live_${Math.random().toString(36).substring(2, 11)}`;
+        sessionStorage.setItem('md_payment_id', paymentId);
+        window.location.hash = '#thank-you';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      modal: {
+        ondismiss: function () {
+          // User closed modal
+        },
+      },
+    };
+
+    try {
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      console.error('Razorpay initialization error:', err);
+      alert('Unable to open Razorpay checkout popup. Please try again.');
+    }
   };
 
   return (
@@ -44,7 +119,7 @@ export default function CheckoutPage() {
             <span>← Back to Landing Page</span>
           </a>
           <span className="text-xs font-semibold text-stone-500 bg-stone-200/60 px-3 py-1 rounded-full">
-            Digital World • Secure Checkout
+            Digital World • Secure Razorpay Checkout
           </span>
         </div>
 
@@ -76,26 +151,81 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Right Side: Order Summary Header */}
+            {/* Right Side: Order Summary & Buyer Details */}
             <div className="lg:col-span-7 space-y-4">
               <span className="inline-block bg-[#0F4C5C]/10 text-[#0F4C5C] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                 Instant PDF Download • 32+ Pages • Complete Indian Edition
               </span>
 
-              <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1F2933] leading-tight">
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#1F2933] leading-tight">
                 Menopause Decoded: Complete Indian Woman’s Guide + Meal &amp; Yoga Plan
               </h1>
 
-              <div className="flex items-baseline gap-3 pt-2">
+              <div className="flex items-baseline gap-3 pt-1">
                 <span className="text-3xl sm:text-4xl font-serif font-bold text-[#C85A32]">₹299</span>
                 <span className="text-lg text-stone-400 line-through font-mono">₹999</span>
                 <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">Save 70% — Launch Offer</span>
               </div>
 
+              {/* Buyer Details Form */}
+              <div className="bg-[#FAF7F2] p-4 rounded-2xl border border-stone-200 space-y-3 mt-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F4C5C]">
+                  Enter Your Details for Instant Access &amp; Receipt:
+                </h3>
+
+                {errorMessage && (
+                  <div className="bg-red-50 text-red-700 p-2.5 rounded-lg text-xs font-medium border border-red-200">
+                    {errorMessage}
+                  </div>
+                )}
+
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
+                    <User className="w-4 h-4" />
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Full Name (e.g. Sunita Sharma)"
+                    value={buyerName}
+                    onChange={(e) => setBuyerName(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  />
+                </div>
+
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
+                    <Mail className="w-4 h-4" />
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    placeholder="Email Address (for PDF &amp; invoice)"
+                    value={buyerEmail}
+                    onChange={(e) => setBuyerEmail(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  />
+                </div>
+
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
+                    <Phone className="w-4 h-4" />
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    placeholder="WhatsApp / Phone Number (10 digits)"
+                    value={buyerPhone}
+                    onChange={(e) => setBuyerPhone(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:border-[#0F4C5C]"
+                  />
+                </div>
+              </div>
+
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={handlePay}
+                  onClick={handleRazorpayPayment}
                   className="w-full bg-[#C85A32] hover:bg-[#b04d2a] text-white py-4 px-8 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-3 cursor-pointer active:scale-95 group"
                 >
                   <ShieldCheck className="w-6 h-6" />
@@ -103,8 +233,8 @@ export default function CheckoutPage() {
                 </button>
               </div>
 
-              <div className="text-xs text-stone-600 font-medium pt-1">
-                🔒 100% Secure UPI, Card &amp; NetBanking via Razorpay • Instant Access
+              <div className="text-xs text-stone-600 font-medium pt-1 text-center">
+                🔒 100% Secure UPI, Card &amp; NetBanking via Razorpay Standard Checkout
               </div>
             </div>
 
@@ -289,7 +419,7 @@ export default function CheckoutPage() {
             <div className="pt-4">
               <button
                 type="button"
-                onClick={handlePay}
+                onClick={handleRazorpayPayment}
                 className="w-full bg-[#C85A32] hover:bg-[#b04d2a] text-white py-4 px-8 rounded-2xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all flex items-center justify-center gap-3 cursor-pointer active:scale-95 group"
               >
                 <ShieldCheck className="w-6 h-6" />

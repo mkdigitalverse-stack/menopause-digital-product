@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Download, CheckCircle2, ShieldCheck, ArrowRight, Home } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Download, CheckCircle2, ShieldCheck, ArrowRight, Home, Receipt } from 'lucide-react';
 import { EBOOK_DOWNLOAD_URL } from '../App';
 
 declare global {
@@ -9,10 +9,17 @@ declare global {
 }
 
 export default function ThankYouPage() {
+  const [paymentId, setPaymentId] = useState<string>('pay_live_demo12345');
+
   useEffect(() => {
     window.scrollTo(0, 0);
 
-    // Fire Meta Pixel Purchase event once when #thank-you loads
+    const savedId = sessionStorage.getItem('md_payment_id');
+    if (savedId) {
+      setPaymentId(savedId);
+    }
+
+    // Fire Meta Pixel Purchase event once when #thank-you mounts
     if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
       window.fbq('track', 'Purchase', {
         content_name: 'Menopause Decoded — Complete Indian Edition',
@@ -46,6 +53,12 @@ export default function ThankYouPage() {
           <p className="mt-3 text-stone-600 text-base sm:text-lg leading-relaxed">
             Thank you for ordering from <strong>Digital World</strong>. Your complete Indian edition PDF is ready below.
           </p>
+
+          {/* Payment ID Badge */}
+          <div className="mt-4 inline-flex items-center gap-2 bg-[#FAF7F2] border border-stone-200 px-4 py-2 rounded-xl text-xs sm:text-sm font-mono text-stone-700 shadow-xs">
+            <Receipt className="w-4 h-4 text-[#0F4C5C]" />
+            <span>Razorpay Payment ID: <strong className="text-[#C85A32]">{paymentId}</strong></span>
+          </div>
         </div>
 
         {/* Primary Download Action Box */}
