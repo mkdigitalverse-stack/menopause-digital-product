@@ -14,7 +14,6 @@ import Footer from './components/Footer';
 import MobileStickyBar from './components/MobileStickyBar';
 import SocialProofToast from './components/SocialProofToast';
 import LegalModal, { LegalTab } from './components/LegalModal';
-import CheckoutPage from './components/CheckoutPage';
 import ThankYouPage from './components/ThankYouPage';
 
 declare global {
@@ -23,14 +22,20 @@ declare global {
   }
 }
 
-export const RAZORPAY_PAYMENT_URL = 'YOUR_RAZORPAY_PAYMENT_PAGE_URL';
+export const SUPERPROFILE_PAYMENT_URL = 'https://superprofile.bio/vp/menopause';
 export const EBOOK_DOWNLOAD_URL = 'https://drive.google.com/file/d/1vwXZWBxFk58bPVSU_En1ySdkiQHuYS_m/view?usp=sharing';
 
-type ViewMode = 'landing' | 'checkout' | 'thank-you';
+type ViewMode = 'landing' | 'thank-you';
 
 function getViewModeFromHash(hash: string): ViewMode {
   const normalized = hash.replace('#', '').toLowerCase();
-  if (normalized === 'checkout') return 'checkout';
+  if (normalized === 'checkout') {
+    // Direct redirect to SuperProfile for any legacy #checkout hash
+    if (typeof window !== 'undefined') {
+      window.location.replace(SUPERPROFILE_PAYMENT_URL);
+    }
+    return 'landing';
+  }
   if (normalized === 'thank-you') return 'thank-you';
   return 'landing';
 }
@@ -88,22 +93,10 @@ export default function App() {
         currency: 'INR',
       });
     }
-    window.location.hash = '#checkout';
-    window.scrollTo(0, 0);
+    setTimeout(() => {
+      window.location.href = SUPERPROFILE_PAYMENT_URL;
+    }, 150);
   };
-
-  if (viewMode === 'checkout') {
-    return (
-      <>
-        <CheckoutPage />
-        <LegalModal
-          activeTab={legalTab}
-          onSelectTab={handleOpenLegal}
-          onClose={handleCloseLegal}
-        />
-      </>
-    );
-  }
 
   if (viewMode === 'thank-you') {
     return (
